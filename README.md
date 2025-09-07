@@ -1,7 +1,8 @@
 # Autodeployment Chat System (Starter)
 
-A minimal CLI that takes **natural language + a repo URL/zip** and deploys to **AWS EC2** with **Terraform**.
-This is a time-boxed, interview-ready scaffold: opinionated, simple, and extensible.
+A minimal CLI that takes **natural language + a repo URL/zip** and deploys to **AWS EC2** with **Terraform**.  
+
+---
 
 ### High-level flow
 1. Parse NL intent (very light rules) → target cloud: AWS, app type: Python/Node, basic options.
@@ -10,7 +11,19 @@ This is a time-boxed, interview-ready scaffold: opinionated, simple, and extensi
 4. Cloud-init (user-data) bootstraps the instance, installs runtime (Python/Node), pulls the repo, installs deps, and starts the app.
 5. The CLI prints the instance public IP and writes logs.
 
-> Note: This first version avoids Docker to keep bootstrap simple. You can switch the user-data to build/run a container later.
+> **Note:** This first version avoids Docker to keep bootstrap simple. You can switch the user-data to build/run a container later.
+
+---
+
+### Why do we need an AWS Key Pair?
+When you launch an EC2 instance, AWS requires an **SSH key pair** to enable secure login.  
+- The **public key** is stored in AWS and injected into the instance at boot.  
+- The **private key (.pem file)** stays with you, and is required if you want to SSH into the instance for debugging, checking logs, or manual fixes.  
+- Without a key pair, you cannot securely access your instance once it’s deployed.  
+
+In this project, the `--key_name` flag ensures that your chosen AWS key pair is attached to the EC2 instance. This way, you can SSH in and check service logs if deployment fails or needs debugging.
+
+---
 
 ### Quickstart
 ```bash
@@ -24,26 +37,22 @@ export AWS_SECRET_ACCESS_KEY=...
 export AWS_DEFAULT_REGION=us-east-2
 
 # 3) Deploy
-python3 deployer/main.py deploy --prompt "deploy this flask app on aws" --repo "https://github.com/Arvo-AI/hello_world" --key_name "autodeploy-key"
+python3 deployer/main.py deploy \
+  --prompt "deploy this flask app on aws" \
+  --repo "https://github.com/Arvo-AI/hello_world" \
+  --key_name "autodeploy-key"
 
 # 4) Destroy when done
-python deployer/main.py --destroy
-```
+python3 deployer/main.py destroy
 
-### What it supports right now
-- Detect **Python** (Flask/Django) via `requirements.txt`, and **Node** via `package.json`.
-- Basic start command heuristics:
-  - Python: tries `gunicorn` if present, else `python app.py` (looking for `app.py`), else `flask run`.
-  - Django: tries `gunicorn <project>.wsgi:application` if it can detect the module; falls back to `python manage.py runserver 0.0.0.0:80`.
-  - Node: uses `npm run start` if present, else `node server.js` or `node app.js`.
-- Opens ports **80** and **22**. (Feel free to add HTTPS with ACM/ALB later.)
+# 5) Sources & Dependencies
 
-### Extending quickly
-- Swap EC2 for **ECS Fargate** or **Elastic Beanstalk** by adding another Terraform module and a simple rule in `deployer/parser.py`.
-- Add **Docker** path in `user_data.sh` (commented hooks already present).
-- Add inputs like `--instance_type`, `--key_name`, or domain + HTTPS via Route53 + ALB/ACM.
-
-### Deliverables for interview
-- This repo
-- 1‑minute Loom of: run CLI → see public IP → open app
-- Short README note on limitations + next steps
+- [Terraform (HashiCorp)](https://developer.hashicorp.com/terraform)  
+- [AWS CLI](https://aws.amazon.com/cli/)  
+- [Boto3 (AWS SDK for Python)](https://boto3.amazonaws.com/v1/documentation/api/latest/index.html)  
+- [Click (Python CLI framework)](https://click.palletsprojects.com/)  
+- [Flask (for sample apps)](https://flask.palletsprojects.com/)  
+- [Gunicorn (Python WSGI server)](https://gunicorn.org/)  
+- [Node.js + npm](https://nodejs.org/)  
+- [Amazon Linux 2023 AMI](https://docs.aws.amazon.com/linux/al2023/)  
+- GitHub repo example: [Arvo-AI/hello_world](https://github.com/Arvo-AI/hello_world)

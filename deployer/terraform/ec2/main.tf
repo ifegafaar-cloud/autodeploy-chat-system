@@ -51,13 +51,13 @@ resource "aws_instance" "app" {
   vpc_security_group_ids = [aws_security_group.app_sg.id]
 
   user_data = base64encode(templatefile("${path.module}/user_data.sh", {
-    repo_url   = var.repo_url,
-    app_type   = var.app_type,
-    start_hint = var.start_hint,
-    env_file   = var.env_file,
-    http_port  = var.http_port,
+    repo_url   = var.repo_url
+    app_type   = var.app_type
+    start_hint = var.start_hint
+    env_file   = var.env_file
+    http_port  = var.http_port
   }))
-
+  user_data_replace_on_change = true
   tags = {
     Name = "autodeploy-app"
   }
