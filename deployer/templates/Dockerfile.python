@@ -1,0 +1,7 @@
+# Placeholder Dockerfile for Python apps (optional enhancement)
+FROM python:3.11-slim
+WORKDIR /app
+COPY . .
+RUN pip install --no-cache-dir -r requirements.txt || true
+ENV PORT=80
+CMD ["python", "app.py"]
